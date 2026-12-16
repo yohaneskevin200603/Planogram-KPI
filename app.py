@@ -21,6 +21,15 @@ def muat_data():
     d = pd.read_csv(FILE_DISPLAY, dtype={"LINE": str})
     s = pd.read_csv(FILE_STORAGE, dtype={"LINE": str})
 
+    # File Storage dari LWA kadang menamai kolom qty beda-beda (QTY, QTY_IN_STORAGE, dst).
+    # Samakan jadi "QTY" supaya kode di bawah tidak error kalau format export berubah.
+    if "QTY" not in s.columns:
+        kandidat = [c for c in s.columns if c.upper().startswith("QTY_IN")]
+        if kandidat:
+            s = s.rename(columns={kandidat[0]: "QTY"})
+        else:
+            s["QTY"] = pd.NA  # jaga-jaga, supaya tabel tetap tampil meski kolomnya tidak ketemu sama sekali
+
     # Rapikan PLU (di file Display bentuknya desimal) dan buat kode lokasi
     for df in (d, s):
         df["PLU"] = pd.to_numeric(df["PLU"], errors="coerce").astype("Int64").astype("string")
